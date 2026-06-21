@@ -1,0 +1,6 @@
+[project]
+name = "local-pdf-chatbot"
+version = "0.1.0"
+description = "A fully local PDF chatbot using Streamlit, ChromaDB, SentenceTransformers, and Ollama."
+requires-python = ">=3.11,<3.12"
+
