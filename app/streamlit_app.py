@@ -43,6 +43,12 @@ EMBEDDING_MODELS = [
     "sentence-transformers/all-MiniLM-L6-v2",
     "BAAI/bge-small-en-v1.5",
 ]
+OLLAMA_MODELS = [
+    "llama3.2",
+    "mistral",
+    "gemma:2b",
+    "Custom...",
+]
 
 
 @st.cache_resource
@@ -72,7 +78,16 @@ with st.sidebar:
         options=EMBEDDING_MODELS,
         index=EMBEDDING_MODELS.index(DEFAULT_EMBEDDING_MODEL),
     )
-    llm_model = st.text_input("Ollama model", value=DEFAULT_LLM_MODEL)
+    default_ollama_index = OLLAMA_MODELS.index(DEFAULT_LLM_MODEL) if DEFAULT_LLM_MODEL in OLLAMA_MODELS else 0
+    selected_ollama_model = st.selectbox(
+        "Ollama model",
+        options=OLLAMA_MODELS,
+        index=default_ollama_index,
+    )
+    if selected_ollama_model == "Custom...":
+        llm_model = st.text_input("Custom Ollama model", value=DEFAULT_LLM_MODEL)
+    else:
+        llm_model = selected_ollama_model
     chunk_size = st.slider("Chunk size", min_value=500, max_value=1000, value=800, step=50)
     chunk_overlap = st.slider("Chunk overlap", min_value=50, max_value=250, value=120, step=10)
     top_k = st.slider("Retrieved chunks", min_value=2, max_value=8, value=5, step=1)

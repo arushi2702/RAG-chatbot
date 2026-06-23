@@ -29,21 +29,15 @@ IITB_proj3/
 ├── data/
 │   ├── uploads/
 │   └── vectorstores/
-├── docs/
-│   ├── presentation_outline.md
-│   └── technical_report.md
 ├── outputs/
-│   ├── local_pdf_chatbot_final_presentation.pptx
-│   └── local_pdf_chatbot_technical_report.docx
+│   ├── pdf_chatbot_final_presentation.pptx
+│   └── pdf_chatbot_technical_report.docx
 ├── src/
 │   └── pdf_chatbot/
 │       ├── __init__.py
 │       ├── config.py
 │       ├── pdf_utils.py
 │       └── rag_pipeline.py
-├── tools/
-│   ├── build_presentation.mjs
-│   └── build_report.py
 ├── .streamlit/
 │   └── config.toml
 ├── .gitignore
@@ -113,11 +107,103 @@ If the app is launched on an unsupported Python version, the Streamlit page show
 - `sentence-transformers/all-MiniLM-L6-v2`
 - `BAAI/bge-small-en-v1.5`
 
+### Which embedding model to use?
+
+`sentence-transformers/all-MiniLM-L6-v2`
+- Smaller and lighter
+- Faster on most laptops
+- Good general-purpose semantic search
+- Best when you want quicker PDF processing and stable local performance
+
+`BAAI/bge-small-en-v1.5`
+- Usually a bit stronger for retrieval quality
+- Slightly heavier and slower than MiniLM
+- Often better at matching semantic meaning more accurately
+- Best when answer quality matters more than processing speed
+
+Simple rule:
+- Use `all-MiniLM-L6-v2` for speed and stability
+- Use `bge-small-en-v1.5` for slightly better retrieval quality
+
 ### LLM models via Ollama
 
 - `llama3.2`
 - `mistral`
 - `gemma:2b`
+- `custom`
+
+Important distinction:
+- The embedding model controls retrieval quality.
+- The Ollama model controls the final answer-generation step.
+- Changing the Ollama model does not change PDF parsing, chunking, embedding creation, or vector search.
+
+## Meaning Of App Settings
+
+The Streamlit sidebar includes a few tuning options. These control how the RAG pipeline behaves.
+
+### `Embedding model`
+
+This model converts each text chunk into a numeric vector. The user's question is also converted into a vector, and the vector database compares them to find the most relevant chunks.
+
+This affects retrieval quality before the LLM generates the final answer.
+
+### `Ollama model`
+
+This is the local LLM used to generate the final response after relevant chunks have been retrieved.
+
+The app includes a dropdown for common models such as `llama3.2`, `mistral`, and `gemma:2b`. You can also choose `Custom...` and type any other Ollama model that is installed locally.
+
+The only requirement is that the model must already be installed in Ollama.
+
+### `Chunk size`
+
+This controls how much text goes into one chunk before embedding. In this project, chunk size is measured in characters.
+
+Smaller chunk size:
+- More precise retrieval
+- More chunks created
+- Slightly higher chance of losing broader context
+
+Larger chunk size:
+- More context per chunk
+- Fewer chunks
+- Higher chance of retrieving extra irrelevant text
+
+The default value `800` is a balanced setting for short and medium PDFs.
+
+### `Chunk overlap`
+
+This controls how much text is repeated between neighboring chunks.
+
+Overlap helps when important information sits near the boundary of two chunks. Without overlap, a sentence may be split awkwardly and lose context.
+
+Smaller overlap:
+- Less duplication
+- Slightly faster processing
+- More risk of losing context at chunk boundaries
+
+Larger overlap:
+- Better continuity across chunks
+- More redundancy
+- Slightly more storage and computation
+
+The default value `120` is a sensible middle ground.
+
+### `Retrieved chunks`
+
+This controls how many chunks are fetched from the vector database for each question. These retrieved chunks are then passed to the LLM as context.
+
+Smaller value:
+- Faster
+- Less noise
+- May miss useful supporting context
+
+Larger value:
+- More context for the LLM
+- Higher chance of containing the answer
+- Can also add irrelevant text and reduce answer quality
+
+The default value `5` is a good balance for this project.
 
 ## Fallback Behavior
 
@@ -141,30 +227,3 @@ The repository also includes the final project deliverables:
 
 - Technical report: [local_pdf_chatbot_technical_report.docx](outputs/local_pdf_chatbot_technical_report.docx)
 - Final presentation: [local_pdf_chatbot_final_presentation.pptx](outputs/local_pdf_chatbot_final_presentation.pptx)
-- Report draft source: [technical_report.md](docs/technical_report.md)
-- Presentation outline source: [presentation_outline.md](docs/presentation_outline.md)
-
-## Notes
-
-- The app is designed for short to medium PDFs such as reports, notes, and frameworks.
-- Streamlit file watching is disabled for this repo to avoid noisy optional-import warnings from large ML packages.
-- The first run can be slower because embedding models may need to download and cache locally.
-
-## Future Improvements
-
-- Add support for multiple PDFs in one knowledge base
-- Add citation-style answers with exact page references
-- Add OCR for scanned PDFs
-- Add answer confidence checks
-- Add FAISS as an optional vector store backend
-- Add chat history export
-
-## GitHub Push
-
-If you cloned or created the repository locally, the typical final Git steps are:
-
-```powershell
-git add .
-git commit -m "Add local PDF chatbot project"
-git push -u origin main
-```
