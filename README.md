@@ -223,7 +223,5 @@ The information is not available in the uploaded document.
 
 ## Submission Artifacts
 
-The repository also includes the final project deliverables:
-
 - Technical report: [local_pdf_chatbot_technical_report.docx](outputs/local_pdf_chatbot_technical_report.docx)
 - Final presentation: [local_pdf_chatbot_final_presentation.pptx](outputs/local_pdf_chatbot_final_presentation.pptx)
